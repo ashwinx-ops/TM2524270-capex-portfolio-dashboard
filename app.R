@@ -1,4 +1,4 @@
-# Investor dashboard - Tapash Sarkar (TM2524270), Financial Analytics, SBUP 2026-27
+# Investor dashboard - Capex Cycle Portfolio, Financial Analytics, SBUP 2026-27
 # All figures are computed here from dashboard_data.rds (NAV, prices, weights, tables).
 library(shiny); library(shinydashboard); library(plotly); library(DT)
 d <- readRDS("dashboard_data.rds")
@@ -17,7 +17,7 @@ stats <- function(v, b) {
        mdd = min(v / cummax(v) - 1), var = -q, es = -mean(r[r <= q]), active = (tail(v, 1) / v[1]) - (tail(b, 1) / b[1]), r = r, rb = rb)
 }
 ui <- dashboardPage(skin = "blue",
-  dashboardHeader(title = "Capex Cycle Portfolio | TM2524270", titleWidth = 300),
+  dashboardHeader(title = "Capex Cycle Portfolio", titleWidth = 300),
   dashboardSidebar(width = 300,
     selectInput("strat", "Portfolio", setNames(d$strategies, lab(d$strategies)), selected = d$chosen),
     dateRangeInput("dr", "Date range", start = min(nav$Date), end = max(nav$Date), min = min(nav$Date), max = max(nav$Date)),
@@ -52,7 +52,7 @@ ui <- dashboardPage(skin = "blue",
 server <- function(input, output, session) {
   sub <- reactive({ x <- nav[nav$Date >= input$dr[1] & nav$Date <= input$dr[2], ]; validate(need(nrow(x) > 5, "Pick a longer range")); x })
   st <- reactive({ x <- sub(); stats(x[[input$strat]], x$NIFTY50) })
-  output$hdr <- renderText(sprintf("%s (%s) - %s", d$student$name, d$student$roll, lab(input$strat)))
+  output$hdr <- renderText(sprintf("Portfolio Dashboard - %s", lab(input$strat)))
   output$mandate <- renderText(sprintf("Mandate: INR 20 lakh, long-only, five NIFTY 50 capex-cycle value candidates, horizon 3+ years. Formation %s; window %s to %s; benchmark NIFTY 50. Strategy chosen by pre-formation hold-out: %s.",
     format(S$formation, "%d-%b-%Y"), format(S$first_eval, "%d-%b-%Y"), format(S$end_obs, "%d-%b-%Y"), lab(d$chosen)))
   output$b1 <- renderValueBox(valueBox(inr(tail(sub()[[input$strat]], 1)), "Ending value", icon = icon("wallet"), color = "blue"))
